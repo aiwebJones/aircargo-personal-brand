@@ -37,10 +37,10 @@ export const metadata: Metadata = {
 }
 
 const gateways = [
-  { code: 'JNB', name: 'Johannesburg, South Africa', role: 'Southern Africa hub for mining, engineering and inland transfer.', href: '/en/africa-air-freight/jnb/' },
-  { code: 'FBM', name: 'Lubumbashi, DRC', role: 'Copperbelt project cargo point for mining equipment and urgent spare parts.', href: '/africa-air-freight/fbm/' },
-  { code: 'LUN', name: 'Lusaka, Zambia', role: 'Mining and industrial equipment gateway for Zambia.', href: '/africa-air-freight/lun/' },
-  { code: 'LBV', name: 'Libreville, Gabon', role: 'Central Africa entry point for long cargo, oil and engineering projects.', href: '/africa-air-freight/lbv/' },
+  { code: 'JNB', name: 'Johannesburg, South Africa', role: 'Southern Africa hub for mining, engineering and inland transfer.', href: '/en/africa-air-freight/jnb/', language: 'en', linkLabel: 'English route details' },
+  { code: 'FBM', name: 'Lubumbashi, DRC', role: 'Copperbelt project cargo point for mining equipment and urgent spare parts.', href: '/africa-air-freight/fbm/', language: 'zh-CN', linkLabel: 'Chinese route page' },
+  { code: 'LUN', name: 'Lusaka, Zambia', role: 'Mining and industrial equipment gateway for Zambia.', href: '/africa-air-freight/lun/', language: 'zh-CN', linkLabel: 'Chinese route page' },
+  { code: 'LBV', name: 'Libreville, Gabon', role: 'Central Africa entry point for long cargo, oil and engineering projects.', href: '/africa-air-freight/lbv/', language: 'zh-CN', linkLabel: 'Chinese route page' },
 ]
 
 const inland = ['NBO Nairobi', 'KGL Kigali', 'CPT Cape Town', 'DUR Durban', 'WDH Windhoek', 'ABJ Abidjan', 'ACC Accra', 'LOS Lagos', 'EBB Entebbe', 'DAR Dar es Salaam', 'MPM Maputo', 'FIH Kinshasa']
@@ -49,7 +49,15 @@ export default function AfricaOversizedAirFreightPage() {
     <main className="min-h-screen bg-white text-slate-950">
       <section className="bg-slate-950 px-6 py-24 text-white">
         <div className="mx-auto max-w-6xl">
-          <a href="/" className="mb-10 inline-flex text-sm font-semibold text-amberGold">EASCARGO</a>
+          <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
+            <a href="/" className="inline-flex text-sm font-semibold text-amberGold">EASCARGO</a>
+            <nav aria-label="English navigation" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold">
+              <a href="/en/africa-air-freight/jnb/" className="text-slate-200 hover:text-white">JNB route</a>
+              <a href="/en/tools/air-freight-chargeable-weight-calculator/" className="text-slate-200 hover:text-white">Chargeable weight calculator</a>
+              <a href="/en/tools/africa-project-cargo-rfq/?source=service-en" className="text-amberGold hover:text-white">Request a detailed RFQ</a>
+              <a href="/tools/africa-project-cargo-rfq/" hrefLang="zh-CN" className="text-slate-400 hover:text-white">Chinese RFQ</a>
+            </nav>
+          </div>
           <div className="max-w-4xl">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-amberGold/40 bg-amberGold/10 px-4 py-2 text-sm font-semibold text-amberGold">
               <Plane className="h-4 w-4" />
@@ -65,13 +73,21 @@ export default function AfricaOversizedAirFreightPage() {
               The focus is route feasibility: can it fly, which hub works, how customs documents should be prepared,
               and how the African inland leg is handled.
             </p>
-            <a
-              href="mailto:globegsa@gmail.com?subject=China%20to%20Africa%20oversized%20air%20freight%20quote"
-              className="mt-10 inline-flex items-center gap-2 rounded-lg bg-amberGold px-6 py-3 font-semibold text-slate-950"
-            >
-              Send cargo dimensions
-              <ArrowRight className="h-4 w-4" />
-            </a>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <a
+                href="/en/tools/africa-project-cargo-rfq/?source=service-en"
+                className="inline-flex items-center gap-2 rounded-lg bg-amberGold px-6 py-3 font-semibold text-slate-950"
+              >
+                Request a detailed RFQ
+                <ArrowRight className="h-4 w-4" />
+              </a>
+              <a
+                href="mailto:globegsa@gmail.com?subject=China%20to%20Africa%20oversized%20air%20freight%20quote"
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-600 px-6 py-3 font-semibold text-white hover:border-slate-400"
+              >
+                Send cargo dimensions by email
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -108,12 +124,13 @@ export default function AfricaOversizedAirFreightPage() {
           </div>
           <div className="grid gap-5 md:grid-cols-2">
             {gateways.map((item) => (
-              <a key={item.code} href={item.href} className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-amberGold">
+              <a key={item.code} href={item.href} hrefLang={item.language} className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-amberGold">
                 <div className="mb-2 flex items-baseline justify-between gap-4">
                   <span className="text-3xl font-bold">{item.code}</span>
                   <span className="font-semibold text-amberGold">{item.name}</span>
                 </div>
                 <p className="leading-7 text-slate-600">{item.role}</p>
+                <p className="mt-4 text-sm font-semibold text-amber-700">{item.linkLabel}</p>
               </a>
             ))}
           </div>

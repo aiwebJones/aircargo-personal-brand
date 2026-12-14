@@ -98,7 +98,7 @@ const process = [
 export default function EuropeTransitCargoPage() {
   return (
     <main className="min-h-screen bg-white text-textPrimary">
-      <section className="relative overflow-hidden bg-gradient-to-b from-slate-950 via-slate-900 to-white">
+      <section className="relative overflow-hidden bg-slate-950">
         <div
           className="absolute inset-0 opacity-20"
           style={{
@@ -116,7 +116,7 @@ export default function EuropeTransitCargoPage() {
               <MapPinned className="h-4 w-4" />
               面向非洲超大件货物的LGG欧洲中转网络
             </div>
-            <h1 className="mb-6 text-4xl font-bold leading-tight tracking-tight text-white md:text-6xl">
+            <h1 className="mb-6 text-3xl font-bold leading-tight text-white sm:text-4xl md:text-6xl">
               LGG非洲中转枢纽
               <span className="block text-amberGold">中国起运超大件货物方案</span>
             </h1>

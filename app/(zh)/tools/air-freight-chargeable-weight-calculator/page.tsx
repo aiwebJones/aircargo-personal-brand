@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowRight, CheckCircle2, FileText, Plane, Ruler, ShieldCheck } from 'lucide-react'
+import { ArrowRight, CheckCircle2, FileText, Languages, Plane, Ruler, ShieldCheck } from 'lucide-react'
 import ChargeableWeightCalculator from './ChargeableWeightCalculator'
 
 const pageUrl = 'https://www.eascargo.com/tools/air-freight-chargeable-weight-calculator/'
@@ -21,6 +21,10 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: pageUrl,
+    languages: {
+      en: 'https://www.eascargo.com/en/tools/air-freight-chargeable-weight-calculator/',
+      'zh-CN': pageUrl,
+    },
   },
   openGraph: {
     title: '空运计费重计算器 | Air Freight Chargeable Weight Calculator',
@@ -137,16 +141,22 @@ export default function AirFreightChargeableWeightCalculatorPage() {
       <section className="bg-slate-950 px-5 py-10 text-white sm:px-6 lg:px-8">
         <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
           <div className="pt-4">
-            <Link href="/" className="text-sm font-semibold text-amberGold hover:text-white">
-              EASCARGO
-            </Link>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <Link href="/" className="text-sm font-semibold text-amberGold hover:text-white">
+                EASCARGO
+              </Link>
+              <Link href="/en/tools/air-freight-chargeable-weight-calculator/" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-200 hover:text-white">
+                <Languages className="h-4 w-4" />
+                English version
+              </Link>
+            </div>
             <div className="mt-8 inline-flex items-center gap-2 rounded-md border border-amberGold/40 bg-amberGold/10 px-3 py-2 text-sm font-semibold text-amberGold">
               <Ruler className="h-4 w-4" />
               Volumetric weight / Chargeable weight
             </div>
             <h1 className="mt-5 text-4xl font-black leading-tight sm:text-5xl">
               空运计费重计算器
-              <span className="block text-amberGold">Air Freight Chargeable Weight Calculator</span>
+              <span className="block break-words text-amberGold">Air Freight Chargeable Weight Calculator</span>
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-8 text-slate-300">
               先算 CBM、体积重和计费重，再判断这票货是泡货、重货，还是需要主甲板、全货机、
@@ -167,7 +177,7 @@ export default function AirFreightChargeableWeightCalculatorPage() {
             </div>
           </div>
 
-          <ChargeableWeightCalculator />
+          <ChargeableWeightCalculator language="zh" />
         </div>
       </section>
 

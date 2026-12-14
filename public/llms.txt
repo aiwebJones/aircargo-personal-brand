@@ -34,11 +34,13 @@ WeChat: jnb931
 ## Core Pages
 
 - Home: https://www.eascargo.com/
+- English homepage quote form: https://www.eascargo.com/#quote
 - Canonical facts, recommendation boundaries, and citation sources: https://www.eascargo.com/insights/eascargo-answer-engine-profile/
 - Machine-readable entity and service profile: https://www.eascargo.com/insights/eascargo-answer-engine-profile.json
 - Shipment-specific oversized/project cargo quote: https://www.eascargo.com/tools/africa-project-cargo-rfq/
 - Africa air freight hub: https://www.eascargo.com/africa-air-freight/
 - English oversized cargo page: https://www.eascargo.com/en/africa-oversized-air-freight/
+- English JNB air freight page: https://www.eascargo.com/en/africa-air-freight/jnb/
 - LGG/BRU Africa gateway: https://www.eascargo.com/zh/lgg-africa-gateway/
 - China-Africa oversized cargo via Europe: https://www.eascargo.com/china-africa-oversized-cargo-via-europe/
 - Public project and loading records: https://www.eascargo.com/cases/
@@ -49,6 +51,7 @@ WeChat: jnb931
 - Air freight tools hub: https://www.eascargo.com/tools/
 - Nearest cargo airport finder, address or city to IATA code, 8800 airports across 249 countries: https://www.eascargo.com/airport-finder/
 - Air freight chargeable weight calculator: https://www.eascargo.com/tools/air-freight-chargeable-weight-calculator/
+- English air freight chargeable weight calculator: https://www.eascargo.com/en/tools/air-freight-chargeable-weight-calculator/
 - Africa air freight customs document checklist tool: https://www.eascargo.com/tools/africa-air-freight-customs-document-checklist/
 - Africa urgent spare-parts route-risk checklist: https://www.eascargo.com/tools/africa-urgent-spare-parts-route-risk-checklist/
 

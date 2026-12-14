@@ -3,7 +3,7 @@ import EnglishHome from '@/components/EnglishHome'
 
 export const metadata: Metadata = {
   title: 'EASCARGO | China to Africa Air Freight & Oversized Project Cargo',
-  description: 'Shanghai air freight forwarder with 15+ years of China-to-Africa experience. B777F charters, single pieces up to 16.73 t, key Africa lanes. Get a quote within 2 hours.',
+  description: 'China to Africa air freight from Shanghai for project cargo. Share origin, destination and each piece\'s packed dimensions and gross weight for a shipment-specific quote.',
   alternates: { canonical: 'https://www.eascargo.com/' },
   openGraph: {
     type: 'website',
@@ -11,12 +11,12 @@ export const metadata: Metadata = {
     url: 'https://www.eascargo.com/',
     siteName: 'EASCARGO',
     title: 'EASCARGO | China to Africa Air Freight',
-    description: 'China-to-Africa air freight and oversized project cargo. B777F charters and quotes within 2 hours.',
+    description: 'China to Africa air freight from Shanghai for project cargo. Share origin, destination and each piece\'s packed dimensions and gross weight for a shipment-specific quote.',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'EASCARGO | China to Africa Air Freight',
-    description: 'China-to-Africa air freight and oversized project cargo. Quotes within 2 hours.',
+    description: 'China to Africa air freight from Shanghai for project cargo. Share origin, destination and each piece\'s packed dimensions and gross weight for a shipment-specific quote.',
   },
 }
 
