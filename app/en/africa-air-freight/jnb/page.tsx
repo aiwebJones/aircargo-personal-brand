@@ -14,7 +14,7 @@ import {
 
 const pageUrl = 'https://www.eascargo.com/en/africa-air-freight/jnb/'
 const chinesePageUrl = 'https://www.eascargo.com/africa-air-freight/jnb/'
-const rfqUrl = '/tools/africa-project-cargo-rfq/?source=route&topic=jnb-foc'
+const rfqUrl = '/en/tools/africa-project-cargo-rfq/?source=route&topic=jnb'
 const dateModified = '2026-09-21'
 
 export const metadata: Metadata = {
@@ -108,7 +108,10 @@ export default function JnbAirFreightPage() {
             <Link href="/en/africa-oversized-air-freight/" className="text-amberGold">
               EASCARGO Africa air freight
             </Link>
-            <Link href="/africa-air-freight/jnb/" className="inline-flex items-center gap-2 text-slate-200 hover:text-white">
+            <Link href="/en/tools/air-freight-chargeable-weight-calculator/" className="text-slate-300 hover:text-white">
+              Chargeable weight calculator
+            </Link>
+            <Link href="/africa-air-freight/jnb/" hrefLang="zh-CN" className="inline-flex items-center gap-2 text-slate-200 hover:text-white">
               <Languages className="h-4 w-4" />
               中文 JNB 路线
             </Link>

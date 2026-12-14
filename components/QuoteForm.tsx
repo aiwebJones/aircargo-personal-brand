@@ -55,6 +55,73 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
   const autoPrefillRef = useRef<RoutePrefillValues>({})
   const previousLangRef = useRef(lang)
   const zh = lang === 'zh'
+  const copy = zh
+    ? {
+        eyebrow: 'Shipment-specific RFQ',
+        title: '提交逐票询价资料',
+        intro: '带 * 的项目用于判断货物能否装载、路线是否成立和报价口径是否完整。',
+        name: '姓名',
+        company: '公司',
+        contact: '微信 / WhatsApp / 电话',
+        contactPlaceholder: '请写明使用哪种联系方式',
+        email: '邮箱',
+        emailPlaceholder: '用于接收路线和报价回复',
+        origin: '货物所在地 / 起运城市',
+        originPlaceholder: '例如：上海、深圳、MLE、SIN',
+        destination: '目的机场 + 最终城市',
+        destinationPlaceholder: '例如：FBM + Kolwezi 矿区',
+        commodity: '具体品名',
+        commodityPlaceholder: '不要只写 equipment / parts',
+        cargoType: '货物类型',
+        pieces: '件数',
+        piecesPlaceholder: '例如：3件',
+        grossWeight: '总毛重',
+        grossWeightPlaceholder: '例如：4,850 kg',
+        dimensions: '每件长 × 宽 × 高 + 单件毛重',
+        dimensionsPlaceholder: '例如：\n1件 320 × 180 × 195 cm / 2,400 kg\n2件 210 × 160 × 150 cm / 1,225 kg/件',
+        readyDate: '货好日期',
+        requiredArrival: '最晚要求到达日期',
+        notes: '包装、货物属性和交付要求',
+        notesPlaceholder: '可补充 HS Code、包装照片情况、是否带电/危险品/温控、是否可叠放、吊点重心、进口商资料、清关和最终交付责任。',
+        submit: '提交逐票询价',
+        submitting: '正在提交...',
+        privacy: '请不要提交密码、支付信息或与本票运输无关的敏感资料。包装照片、装箱单和发票可在建立联系后通过邮件或微信补充。',
+        submitError: '提交失败，请稍后重试或改用邮件、微信联系。',
+        networkError: '网络连接失败，请稍后重试或改用邮件、微信联系。',
+      }
+    : {
+        eyebrow: 'Shipment-specific RFQ',
+        title: 'Send shipment details for a manual route review',
+        intro: 'Required details help us check loading, routing and quotation scope. Rates, capacity and transit time are confirmed for each shipment.',
+        name: 'Name',
+        company: 'Company',
+        contact: 'WeChat / WhatsApp / phone',
+        contactPlaceholder: 'Include your preferred contact method',
+        email: 'Email',
+        emailPlaceholder: 'For route and quotation replies',
+        origin: 'Cargo location / origin city',
+        originPlaceholder: 'City or airport',
+        destination: 'Destination airport + final city',
+        destinationPlaceholder: 'Airport + final city or site',
+        commodity: 'Commodity',
+        commodityPlaceholder: 'Use a specific cargo description',
+        cargoType: 'Cargo type',
+        pieces: 'Number of pieces',
+        piecesPlaceholder: 'e.g. 3 pieces',
+        grossWeight: 'Total gross weight',
+        grossWeightPlaceholder: 'e.g. 4,850 kg',
+        dimensions: 'Dimensions and gross weight per piece',
+        dimensionsPlaceholder: 'e.g.\n1 piece 320 x 180 x 195 cm / 2,400 kg\n2 pieces 210 x 160 x 150 cm / 1,225 kg each',
+        readyDate: 'Cargo-ready date',
+        requiredArrival: 'Latest required arrival date',
+        notes: 'Packing, cargo characteristics and delivery requirements',
+        notesPlaceholder: 'Add HS Code, packing photos, battery/DG/temperature-control status, stackability, lifting points and center of gravity, importer and customs arrangements, and final delivery responsibility.',
+        submit: 'Send RFQ',
+        submitting: 'Sending...',
+        privacy: 'Do not submit passwords, payment details or sensitive information unrelated to this shipment. Packing photos, the packing list and invoice can be shared by email or WeChat after contact is established.',
+        submitError: 'The RFQ could not be sent. Please retry or contact us by email or WeChat.',
+        networkError: 'A network error prevented submission. Please retry or contact us by email or WeChat.',
+      }
 
   useEffect(() => {
     if (showContact) contactRef.current?.focus()
@@ -64,23 +131,20 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
     const previousLang = previousLangRef.current
     previousLangRef.current = lang
 
-    if (lang === 'en') {
-      if (previousLang === 'zh') {
-        const next = { ...latestFormDataRef.current }
-        for (const [field, value] of Object.entries(autoPrefillRef.current) as [RoutePrefillField, string][]) {
-          if (!editedFieldsRef.current.has(field) && next[field] === value) next[field] = ''
-        }
-        autoPrefillRef.current = {}
-        latestFormDataRef.current = next
-        setFormData(next)
+    let next = { ...latestFormDataRef.current }
+    if (lang === 'en' && previousLang === 'zh') {
+      for (const [field, value] of Object.entries(autoPrefillRef.current) as [RoutePrefillField, string][]) {
+        if (!editedFieldsRef.current.has(field) && next[field] === value) next[field] = ''
       }
-      return
+      autoPrefillRef.current = {}
+      latestFormDataRef.current = next
+      setFormData(next)
     }
 
-    const prefill = getRouteRfqPrefill(captureAttribution())
+    const prefill = getRouteRfqPrefill(captureAttribution(), lang)
     if (!prefill) return
 
-    const next = { ...latestFormDataRef.current }
+    next = { ...latestFormDataRef.current }
     const applied: RoutePrefillValues = {}
     if (!editedFieldsRef.current.has('origin') && !next.origin && prefill.origin) {
       next.origin = prefill.origin
@@ -146,17 +210,10 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
         },
         body: JSON.stringify({
           ...formData,
+          ...attribution,
           _subject: `[EASCargo RFQ] ${formData.origin} -> ${formData.destination} | ${formData.cargoName}`,
           formType: 'detailed-rfq',
-          ctaSource: attribution.ctaSource,
-          firstSource: attribution.firstSource,
-          topic: attribution.topic,
-          utmMedium: attribution.medium,
-          utmCampaign: attribution.campaign,
-          utmTerm: attribution.term,
-          utmContent: attribution.content,
-          landingPage: attribution.landingPage,
-          submissionPage: `${window.location.pathname}${window.location.search}`,
+          submissionPage: window.location.pathname,
           externalReferrer: attribution.referrer,
           _source: attribution.ctaSource,
           _gotcha: '',
@@ -165,15 +222,18 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
 
       if (!response.ok) {
         const data = await response.json().catch(() => null)
-        throw new Error(data?.error || '提交失败，请稍后重试或改用邮件、微信联系。')
+        throw new Error(zh ? data?.error || copy.submitError : copy.submitError)
       }
 
-      window.location.assign(buildThankYouUrl(attribution, 'detailed-rfq'))
+      window.location.assign(buildThankYouUrl(attribution, 'detailed-rfq', lang))
     } catch (submissionError) {
+      const failureMessage = submissionError instanceof Error ? submissionError.message : ''
       setError(
-        submissionError instanceof Error
-          ? submissionError.message
-          : '网络连接失败，请稍后重试或改用邮件、微信联系。'
+        zh
+          ? failureMessage || copy.networkError
+          : failureMessage === copy.submitError
+            ? copy.submitError
+            : copy.networkError,
       )
       setIsSubmitting(false)
     }
@@ -250,16 +310,18 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
       className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
     >
       <div className="border-b border-slate-200 pb-5">
-        <p className="text-sm font-bold text-amber-700">Shipment-specific RFQ</p>
-        <h2 className="mt-2 text-2xl font-black text-slate-950">提交逐票询价资料</h2>
+        <p className="text-sm font-bold text-amber-700">{copy.eyebrow}</p>
+        <h2 className="mt-2 text-2xl font-black text-slate-950">{copy.title}</h2>
         <p className="mt-3 text-sm leading-7 text-slate-600">
-          带 <span className="font-bold text-red-700">*</span> 的项目用于判断货物能否装载、路线是否成立和报价口径是否完整。
+          {zh ? (
+            <>带 <span className="font-bold text-red-700">*</span> 的项目用于判断货物能否装载、路线是否成立和报价口径是否完整。</>
+          ) : copy.intro}
         </p>
       </div>
 
       <div className="mt-6 grid gap-5 sm:grid-cols-2">
         <label className="text-sm font-bold text-slate-700">
-          姓名 <span className="text-red-700">*</span>
+          {copy.name} <span className="text-red-700">*</span>
           <input
             className={inputClassName}
             name="name"
@@ -272,7 +334,7 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
         </label>
 
         <label className="text-sm font-bold text-slate-700">
-          公司
+          {copy.company}
           <input
             className={inputClassName}
             name="company"
@@ -284,21 +346,21 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
         </label>
 
         <label className="text-sm font-bold text-slate-700">
-          微信 / WhatsApp / 电话 <span className="text-red-700">*</span>
+          {copy.contact} <span className="text-red-700">*</span>
           <input
             className={inputClassName}
             name="contact"
             value={formData.contact}
             onChange={handleChange}
             autoComplete="tel"
-            placeholder="请写明使用哪种联系方式"
+            placeholder={copy.contactPlaceholder}
             required
             disabled={isSubmitting}
           />
         </label>
 
         <label className="text-sm font-bold text-slate-700">
-          邮箱
+          {copy.email}
           <input
             className={inputClassName}
             type="email"
@@ -306,52 +368,52 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
             value={formData.email}
             onChange={handleChange}
             autoComplete="email"
-            placeholder="用于接收路线和报价回复"
+            placeholder={copy.emailPlaceholder}
             disabled={isSubmitting}
           />
         </label>
 
         <label className="text-sm font-bold text-slate-700">
-          货物所在地 / 起运城市 <span className="text-red-700">*</span>
+          {copy.origin} <span className="text-red-700">*</span>
           <input
             className={inputClassName}
             name="origin"
             value={formData.origin}
             onChange={handleChange}
-            placeholder="例如：上海、深圳、MLE、SIN"
+            placeholder={copy.originPlaceholder}
             required
             disabled={isSubmitting}
           />
         </label>
 
         <label className="text-sm font-bold text-slate-700">
-          目的机场 + 最终城市 <span className="text-red-700">*</span>
+          {copy.destination} <span className="text-red-700">*</span>
           <input
             className={inputClassName}
             name="destination"
             value={formData.destination}
             onChange={handleChange}
-            placeholder="例如：FBM + Kolwezi 矿区"
+            placeholder={copy.destinationPlaceholder}
             required
             disabled={isSubmitting}
           />
         </label>
 
         <label className="text-sm font-bold text-slate-700">
-          具体品名 <span className="text-red-700">*</span>
+          {copy.commodity} <span className="text-red-700">*</span>
           <input
             className={inputClassName}
             name="cargoName"
             value={formData.cargoName}
             onChange={handleChange}
-            placeholder="不要只写 equipment / parts"
+            placeholder={copy.commodityPlaceholder}
             required
             disabled={isSubmitting}
           />
         </label>
 
         <label className="text-sm font-bold text-slate-700">
-          货物类型 <span className="text-red-700">*</span>
+          {copy.cargoType} <span className="text-red-700">*</span>
           <select
             className={inputClassName}
             name="cargoType"
@@ -360,38 +422,38 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
             required
             disabled={isSubmitting}
           >
-            {formData.cargoType === '' && <option value="">请选择货物类型</option>}
-            <option>超大件/项目货</option>
-            <option>矿业/油气/能源急件</option>
-            <option>普通工业货</option>
-            <option>带电设备</option>
-            <option>危险品/化工品</option>
-            <option>温控货</option>
-            <option>其他需预审货物</option>
+            {formData.cargoType === '' && <option value="">{zh ? '请选择货物类型' : 'Select cargo type'}</option>}
+            <option value="超大件/项目货">{zh ? '超大件/项目货' : 'Oversized / project cargo'}</option>
+            <option value="矿业/油气/能源急件">{zh ? '矿业/油气/能源急件' : 'Mining, oil and gas, or energy spares'}</option>
+            <option value="普通工业货">{zh ? '普通工业货' : 'General industrial cargo'}</option>
+            <option value="带电设备">{zh ? '带电设备' : 'Battery-powered equipment'}</option>
+            <option value="危险品/化工品">{zh ? '危险品/化工品' : 'Dangerous goods / chemicals'}</option>
+            <option value="温控货">{zh ? '温控货' : 'Temperature-controlled cargo'}</option>
+            <option value="其他需预审货物">{zh ? '其他需预审货物' : 'Other cargo requiring review'}</option>
           </select>
         </label>
 
         <label className="text-sm font-bold text-slate-700">
-          件数 <span className="text-red-700">*</span>
+          {copy.pieces} <span className="text-red-700">*</span>
           <input
             className={inputClassName}
             name="pieces"
             value={formData.pieces}
             onChange={handleChange}
-            placeholder="例如：3件"
+            placeholder={copy.piecesPlaceholder}
             required
             disabled={isSubmitting}
           />
         </label>
 
         <label className="text-sm font-bold text-slate-700">
-          总毛重 <span className="text-red-700">*</span>
+          {copy.grossWeight} <span className="text-red-700">*</span>
           <input
             className={inputClassName}
             name="grossWeight"
             value={formData.grossWeight}
             onChange={handleChange}
-            placeholder="例如：4,850 kg"
+            placeholder={copy.grossWeightPlaceholder}
             required
             disabled={isSubmitting}
           />
@@ -399,13 +461,13 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
       </div>
 
       <label className="mt-5 block text-sm font-bold text-slate-700">
-        每件长 × 宽 × 高 + 单件毛重 <span className="text-red-700">*</span>
+        {copy.dimensions} <span className="text-red-700">*</span>
         <textarea
           className="mt-2 min-h-28 w-full resize-y rounded-md border border-slate-300 bg-white px-4 py-3 text-base leading-7 text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-amberGold focus:ring-2 focus:ring-amberGold/20 disabled:bg-slate-100"
           name="dimensions"
           value={formData.dimensions}
           onChange={handleChange}
-          placeholder={'例如：\n1件 320 × 180 × 195 cm / 2,400 kg\n2件 210 × 160 × 150 cm / 1,225 kg/件'}
+          placeholder={copy.dimensionsPlaceholder}
           required
           disabled={isSubmitting}
         />
@@ -413,7 +475,7 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
 
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
         <label className="text-sm font-bold text-slate-700">
-          货好日期
+          {copy.readyDate}
           <input
             className={inputClassName}
             type="date"
@@ -425,7 +487,7 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
         </label>
 
         <label className="text-sm font-bold text-slate-700">
-          最晚要求到达日期
+          {copy.requiredArrival}
           <input
             className={inputClassName}
             type="date"
@@ -438,13 +500,13 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
       </div>
 
       <label className="mt-5 block text-sm font-bold text-slate-700">
-        包装、货物属性和交付要求
+        {copy.notes}
         <textarea
           className="mt-2 min-h-32 w-full resize-y rounded-md border border-slate-300 bg-white px-4 py-3 text-base leading-7 text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-amberGold focus:ring-2 focus:ring-amberGold/20 disabled:bg-slate-100"
           name="notes"
           value={formData.notes}
           onChange={handleChange}
-          placeholder="可补充 HS Code、包装照片情况、是否带电/危险品/温控、是否可叠放、吊点重心、进口商资料、清关和最终交付责任。"
+          placeholder={copy.notesPlaceholder}
           disabled={isSubmitting}
         />
       </label>
@@ -463,11 +525,11 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
         className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-amberGold px-6 font-black text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-60"
       >
         <Send className="h-5 w-5" aria-hidden="true" />
-        {isSubmitting ? '正在提交...' : '提交逐票询价'}
+        {isSubmitting ? copy.submitting : copy.submit}
       </button>
 
       <p className="mt-4 text-xs leading-6 text-slate-500">
-        请不要提交密码、支付信息或与本票运输无关的敏感资料。包装照片、装箱单和发票可在建立联系后通过邮件或微信补充。
+        {copy.privacy}
       </p>
     </form>
   )

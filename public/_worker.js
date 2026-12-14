@@ -27,6 +27,16 @@ function legacyRedirect(request) {
   return Response.redirect(url.toString(), 301)
 }
 
+function englishHomeRedirect(request) {
+  const url = new URL(request.url)
+  if (url.pathname !== '/en' && url.pathname !== '/en/') return null
+
+  url.protocol = 'https:'
+  url.hostname = CANONICAL_HOST
+  url.pathname = '/'
+  return Response.redirect(url.toString(), 301)
+}
+
 function canonicalRedirect(request) {
   const url = new URL(request.url)
 
@@ -71,6 +81,9 @@ export default {
   async fetch(request, env) {
     const legacy = legacyRedirect(request)
     if (legacy) return legacy
+
+    const englishHome = englishHomeRedirect(request)
+    if (englishHome) return englishHome
 
     const redirect = canonicalRedirect(request)
     if (redirect) return redirect

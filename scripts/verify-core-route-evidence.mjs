@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -8,6 +9,10 @@ const distRoot = path.resolve(process.argv[2] || path.join(repoRoot, 'dist'))
 const baselineRoot = path.resolve(process.argv[3] || path.join(repoRoot, 'dist'))
 const coreRoutes = ['jnb', 'fbm', 'lun', 'lbv', 'abj']
 const expectedModifiedDate = '2026-11-12'
+const expectedEnglishUpdateDate = '2026-12-13'
+const englishCalculatorUrl = 'https://www.eascargo.com/en/tools/air-freight-chargeable-weight-calculator/'
+const originalSitemapUrlCount = 130
+const originalSitemapUrlHash = '2de96ee51652945b3296369613a0fcb6dc96d76c4abbf99740267cf8c0655e9b'
 const expectedCoreH1 = {
   jnb: '中国到约翰内斯堡（JNB）空运',
   fbm: '中国到卢本巴希（FBM）空运',
@@ -155,12 +160,28 @@ const sourceSitemap = fs.readFileSync(path.join(repoRoot, 'public/sitemap.xml'),
 const exportedSitemap = fs.readFileSync(path.join(distRoot, 'sitemap.xml'), 'utf8')
 for (const [label, xml] of [['source', sourceSitemap], ['exported', exportedSitemap]]) {
   const urls = sitemapUrls(xml)
-  assert.equal(urls.length, 130, `${label} sitemap should retain 130 URLs`)
-  assert.equal(new Set(urls).size, 130, `${label} sitemap has duplicate URLs`)
+  assert.equal(urls.length, originalSitemapUrlCount + 1, `${label} sitemap should retain the original 130 URLs plus the English calculator`)
+  assert.equal(new Set(urls).size, originalSitemapUrlCount + 1, `${label} sitemap has duplicate URLs`)
+  assert.equal(urls.filter((url) => url === englishCalculatorUrl).length, 1, `${label} sitemap must contain the English calculator URL exactly once`)
+  const originalUrls = urls.filter((url) => url !== englishCalculatorUrl).sort()
+  assert.equal(originalUrls.length, originalSitemapUrlCount, `${label} sitemap lost an original URL`)
+  assert.equal(
+    createHash('sha256').update(originalUrls.join('\n')).digest('hex'),
+    originalSitemapUrlHash,
+    `${label} sitemap original URL set changed`,
+  )
 }
 assert.ok(sitemapEntry(sourceSitemap, casesUrl).includes(`<lastmod>${expectedModifiedDate}</lastmod>`), 'Source cases sitemap date mismatch')
 assert.ok(sitemapEntry(exportedSitemap, casesUrl).includes(`<lastmod>${expectedModifiedDate}</lastmod>`), 'Exported cases sitemap date mismatch')
-assert.ok(sitemapEntry(sourceSitemap, 'https://www.eascargo.com/en/africa-air-freight/jnb/').includes('<lastmod>2026-09-21</lastmod>'), 'English JNB sitemap behavior changed')
+for (const [url, label] of [
+  ['https://www.eascargo.com/', 'Home'],
+  ['https://www.eascargo.com/en/africa-oversized-air-freight/', 'English service page'],
+  ['https://www.eascargo.com/en/africa-air-freight/jnb/', 'English JNB'],
+  [englishCalculatorUrl, 'English calculator'],
+]) {
+  assert.ok(sitemapEntry(sourceSitemap, url).includes(`<lastmod>${expectedEnglishUpdateDate}</lastmod>`), `Source ${label} sitemap date mismatch`)
+  assert.ok(sitemapEntry(exportedSitemap, url).includes(`<lastmod>${expectedEnglishUpdateDate}</lastmod>`), `Exported ${label} sitemap date mismatch`)
+}
 
 const currentRouteRoot = path.join(distRoot, 'africa-air-freight')
 const baselineRouteRoot = path.join(baselineRoot, 'africa-air-freight')
@@ -182,4 +203,4 @@ for (const slug of currentOtherRoutes) {
 const englishJnb = readPage(distRoot, 'en/africa-air-freight/jnb')
 assert.ok(englishJnb.includes('https://www.eascargo.com/en/africa-air-freight/jnb/'), 'English JNB page was not exported')
 
-console.log(`PASS: five route briefs, concise H1s and logo links; LBV boundary; Cases copy/date updated with historical records/photos retained; five canonical/schema/date/CTA checks; 130 sitemap URLs; English JNB preserved; ${currentOtherRoutes.length} non-core route pages match baseline visible content.`)
+console.log(`PASS: five route briefs, concise H1s and logo links; LBV boundary; Cases copy/date updated with historical records/photos retained; five canonical/schema/date/CTA checks; exact original 130 URLs plus the English calculator; homepage, English service, JNB and calculator sitemap dates; ${currentOtherRoutes.length} non-core route pages match baseline visible content.`)
