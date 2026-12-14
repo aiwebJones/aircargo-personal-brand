@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, Calculator, Copy, Mail, Plane, Ruler, Scale } from 'lucide-react'
 import { calculateChargeableWeight, type DivisorMode } from './calculation'
 
@@ -16,6 +16,7 @@ function formatNumber(value: number) {
 
 export default function ChargeableWeightCalculator({ language }: { language: Language }) {
   const isEnglish = language === 'en'
+  const [isReady, setIsReady] = useState(false)
   const [pieces, setPieces] = useState('1')
   const [lengthCm, setLengthCm] = useState('120')
   const [widthCm, setWidthCm] = useState('80')
@@ -24,6 +25,10 @@ export default function ChargeableWeightCalculator({ language }: { language: Lan
   const [divisorMode, setDivisorMode] = useState<DivisorMode>('6000')
   const [customDivisor, setCustomDivisor] = useState('6000')
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
+
+  useEffect(() => {
+    setIsReady(true)
+  }, [])
 
   const calculation = useMemo(
     () => calculateChargeableWeight({ pieces, lengthCm, widthCm, heightCm, grossWeightKg, divisorMode, customDivisor }),
@@ -102,14 +107,14 @@ export default function ChargeableWeightCalculator({ language }: { language: Lan
             <Plane className="h-4 w-4 text-amberGold" />
             {fieldLabel('Pieces', '件数 Pieces')}
           </span>
-          <input aria-label={fieldLabel('Pieces', '件数')} aria-invalid={invalid('pieces')} className={inputClass} type="number" min="1" step="1" inputMode="numeric" value={pieces} onChange={(event) => setPieces(event.target.value)} />
+          <input disabled={!isReady} aria-label={fieldLabel('Pieces', '件数')} aria-invalid={invalid('pieces')} className={inputClass} type="number" min="1" step="1" inputMode="numeric" value={pieces} onChange={(event) => setPieces(event.target.value)} />
         </label>
         <label className="block">
           <span className="flex items-center gap-2 text-sm font-semibold text-slate-700">
             <Scale className="h-4 w-4 text-amberGold" />
             {fieldLabel('Total gross weight (kg)', '总毛重 kg')}
           </span>
-          <input aria-label={fieldLabel('Total gross weight (kg)', '总毛重 kg')} aria-invalid={invalid('grossWeight')} className={inputClass} type="number" min="0.001" step="any" inputMode="decimal" value={grossWeightKg} onChange={(event) => setGrossWeightKg(event.target.value)} />
+          <input disabled={!isReady} aria-label={fieldLabel('Total gross weight (kg)', '总毛重 kg')} aria-invalid={invalid('grossWeight')} className={inputClass} type="number" min="0.001" step="any" inputMode="decimal" value={grossWeightKg} onChange={(event) => setGrossWeightKg(event.target.value)} />
         </label>
         {([
           { field: 'length', value: lengthCm, setValue: setLengthCm, en: 'Single-piece length (cm)', zh: '单件长 cm' },
@@ -121,7 +126,7 @@ export default function ChargeableWeightCalculator({ language }: { language: Lan
               <Ruler className="h-4 w-4 text-amberGold" />
               {fieldLabel(dimension.en, dimension.zh)}
             </span>
-            <input aria-label={fieldLabel(dimension.en, dimension.zh)} aria-invalid={invalid(dimension.field)} className={inputClass} type="number" min="0.001" step="any" inputMode="decimal" value={dimension.value} onChange={(event) => dimension.setValue(event.target.value)} />
+            <input disabled={!isReady} aria-label={fieldLabel(dimension.en, dimension.zh)} aria-invalid={invalid(dimension.field)} className={inputClass} type="number" min="0.001" step="any" inputMode="decimal" value={dimension.value} onChange={(event) => dimension.setValue(event.target.value)} />
           </label>
         ))}
         <div>
@@ -131,6 +136,7 @@ export default function ChargeableWeightCalculator({ language }: { language: Lan
               <button
                 key={mode}
                 type="button"
+                disabled={!isReady}
                 onClick={() => setDivisorMode(mode)}
                 aria-pressed={divisorMode === mode}
                 className={`h-9 rounded px-2 text-sm font-semibold transition ${
@@ -143,6 +149,7 @@ export default function ChargeableWeightCalculator({ language }: { language: Lan
           </div>
           {divisorMode === 'custom' ? (
             <input
+              disabled={!isReady}
               aria-label={fieldLabel('Custom divisor', '自定义除数')}
               aria-invalid={invalid('divisor')}
               className={inputClass}
@@ -219,6 +226,7 @@ export default function ChargeableWeightCalculator({ language }: { language: Lan
               )}
               <button
                 type="button"
+                disabled={!isReady}
                 onClick={copyResult}
                 className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-slate-300 px-4 text-sm font-bold text-slate-700 transition hover:border-amberGold hover:text-slate-950"
               >

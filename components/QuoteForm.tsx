@@ -46,7 +46,9 @@ type RoutePrefillValues = Partial<Record<RoutePrefillField, string>>
 
 export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: boolean; lang?: 'zh' | 'en' }) {
   const [formData, setFormData] = useState<QuoteFormData>(initialFormData)
+  const [isReady, setIsReady] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const controlsDisabled = !isReady || isSubmitting
   const [error, setError] = useState('')
   const [showContact, setShowContact] = useState(false)
   const contactRef = useRef<HTMLInputElement>(null)
@@ -124,6 +126,10 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
       }
 
   useEffect(() => {
+    setIsReady(true)
+  }, [])
+
+  useEffect(() => {
     if (showContact) contactRef.current?.focus()
   }, [showContact])
 
@@ -180,7 +186,7 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (isSubmitting) return
+    if (controlsDisabled) return
     if (compact) {
       if (!formData.origin.trim() || !formData.destination.trim()) {
         setError(zh ? '请填写起运地和目的地。' : 'Enter an origin and destination.')
@@ -242,12 +248,12 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
   if (compact) {
     const fieldClass = 'mt-2 h-12 w-full min-w-0 rounded-md border border-zinc-300 bg-white px-3 text-base font-normal text-zinc-900 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 disabled:bg-zinc-100'
     return (
-      <form onSubmit={handleSubmit} className="rounded-lg border border-zinc-200 bg-zinc-50 p-5 sm:p-7" aria-labelledby="quick-quote-title">
+      <form method="post" onSubmit={handleSubmit} className="rounded-lg border border-zinc-200 bg-zinc-50 p-5 sm:p-7" aria-labelledby="quick-quote-title">
         <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="quick-quote-title" className="text-2xl font-semibold">{zh ? '空运询价' : 'Get an air freight quote'}</h2>
           <p className="text-sm text-zinc-500">{zh ? '逐票核价，人工回复' : 'Shipment-specific pricing, personal reply'}</p>
         </div>
-        <fieldset disabled={isSubmitting} className="min-w-0">
+        <fieldset disabled={controlsDisabled} className="min-w-0">
           <div className="grid min-w-0 grid-cols-1 gap-x-4 gap-y-5 min-[360px]:grid-cols-2 lg:grid-cols-4">
             <label className="min-w-0 text-sm font-medium">{zh ? '起运地' : 'Origin'}
               <input name="origin" className={fieldClass} value={formData.origin} onChange={handleChange} placeholder={zh ? '城市 / 机场' : 'City / IATA'} required maxLength={100} />
@@ -306,6 +312,7 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
 
   return (
     <form
+      method="post"
       onSubmit={handleSubmit}
       className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
     >
@@ -329,7 +336,7 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
             onChange={handleChange}
             autoComplete="name"
             required
-            disabled={isSubmitting}
+            disabled={controlsDisabled}
           />
         </label>
 
@@ -341,7 +348,7 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
             value={formData.company}
             onChange={handleChange}
             autoComplete="organization"
-            disabled={isSubmitting}
+            disabled={controlsDisabled}
           />
         </label>
 
@@ -355,7 +362,7 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
             autoComplete="tel"
             placeholder={copy.contactPlaceholder}
             required
-            disabled={isSubmitting}
+            disabled={controlsDisabled}
           />
         </label>
 
@@ -369,7 +376,7 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
             onChange={handleChange}
             autoComplete="email"
             placeholder={copy.emailPlaceholder}
-            disabled={isSubmitting}
+            disabled={controlsDisabled}
           />
         </label>
 
@@ -382,7 +389,7 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
             onChange={handleChange}
             placeholder={copy.originPlaceholder}
             required
-            disabled={isSubmitting}
+            disabled={controlsDisabled}
           />
         </label>
 
@@ -395,7 +402,7 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
             onChange={handleChange}
             placeholder={copy.destinationPlaceholder}
             required
-            disabled={isSubmitting}
+            disabled={controlsDisabled}
           />
         </label>
 
@@ -408,7 +415,7 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
             onChange={handleChange}
             placeholder={copy.commodityPlaceholder}
             required
-            disabled={isSubmitting}
+            disabled={controlsDisabled}
           />
         </label>
 
@@ -420,7 +427,7 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
             value={formData.cargoType}
             onChange={handleChange}
             required
-            disabled={isSubmitting}
+            disabled={controlsDisabled}
           >
             {formData.cargoType === '' && <option value="">{zh ? '请选择货物类型' : 'Select cargo type'}</option>}
             <option value="超大件/项目货">{zh ? '超大件/项目货' : 'Oversized / project cargo'}</option>
@@ -442,7 +449,7 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
             onChange={handleChange}
             placeholder={copy.piecesPlaceholder}
             required
-            disabled={isSubmitting}
+            disabled={controlsDisabled}
           />
         </label>
 
@@ -455,7 +462,7 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
             onChange={handleChange}
             placeholder={copy.grossWeightPlaceholder}
             required
-            disabled={isSubmitting}
+            disabled={controlsDisabled}
           />
         </label>
       </div>
@@ -469,7 +476,7 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
           onChange={handleChange}
           placeholder={copy.dimensionsPlaceholder}
           required
-          disabled={isSubmitting}
+          disabled={controlsDisabled}
         />
       </label>
 
@@ -482,7 +489,7 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
             name="readyDate"
             value={formData.readyDate}
             onChange={handleChange}
-            disabled={isSubmitting}
+            disabled={controlsDisabled}
           />
         </label>
 
@@ -494,7 +501,7 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
             name="requiredArrival"
             value={formData.requiredArrival}
             onChange={handleChange}
-            disabled={isSubmitting}
+            disabled={controlsDisabled}
           />
         </label>
       </div>
@@ -507,7 +514,7 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
           value={formData.notes}
           onChange={handleChange}
           placeholder={copy.notesPlaceholder}
-          disabled={isSubmitting}
+          disabled={controlsDisabled}
         />
       </label>
 
@@ -520,7 +527,7 @@ export default function QuoteForm({ compact = false, lang = 'zh' }: { compact?: 
 
       <button
         type="submit"
-        disabled={isSubmitting}
+        disabled={controlsDisabled}
         aria-busy={isSubmitting}
         className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-amberGold px-6 font-black text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-60"
       >

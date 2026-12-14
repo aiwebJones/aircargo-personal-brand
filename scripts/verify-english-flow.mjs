@@ -185,6 +185,19 @@ if (buildRoot) {
     'WDH',
   ])
   assert.ok(home.includes('/en/tools/africa-project-cargo-rfq/?source=home-en'))
+  const { parse } = require('next/dist/compiled/node-html-parser')
+  for (const route of ['', 'en/tools/africa-project-cargo-rfq/', 'tools/africa-project-cargo-rfq/']) {
+    const page = parse(route ? fs.readFileSync(path.join(buildRoot, route, 'index.html'), 'utf8') : home)
+    const form = page.querySelector('input[name="origin"]')?.closest('form')
+    assert.ok(form?.querySelector('button[type="submit"]'), `/${route} missing RFQ form or submit button`)
+    for (const control of form.querySelectorAll('input, select, textarea, button')) {
+      assert.ok(control.hasAttribute('disabled') || control.closest('fieldset[disabled]'),
+        `/${route} RFQ ${control.getAttribute('name') || control.rawTagName} enabled before hydration`)
+    }
+    assert.equal(form.getAttribute('method'), 'post', `/${route} must not submit RFQ fields via GET`)
+    assert.ok(page.querySelector('a[href^="mailto:"]'), `/${route} missing direct email link`)
+    if (!route) assert.ok(form.querySelector('a[href="#contact"]'), 'Quick quote needs a direct contact link')
+  }
 
   const jnb = readPage('en/africa-air-freight/jnb/index.html', 'https://www.eascargo.com/en/africa-air-freight/jnb/', [
     '/en/tools/africa-project-cargo-rfq/?source=route&amp;topic=jnb',
