@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { calculateChargeableWeight } from '../app/(zh)/tools/air-freight-chargeable-weight-calculator/calculation.ts'
@@ -118,6 +119,18 @@ if (process.argv[2]) {
   const exportRoot = path.resolve(process.argv[2])
   const englishHtml = fs.readFileSync(path.join(exportRoot, 'en', toolPath, 'index.html'), 'utf8')
   const chineseHtml = fs.readFileSync(path.join(exportRoot, toolPath, 'index.html'), 'utf8')
+  const { parse } = createRequire(import.meta.url)('next/dist/compiled/node-html-parser')
+  for (const [lang, html] of [['en', englishHtml], ['zh', chineseHtml]]) {
+    const calculator = parse(html).querySelector('input[type="number"]')?.closest('section')
+    assert.equal(calculator?.querySelectorAll('input').length, 5, `${lang} calculator missing initial inputs`)
+    assert.equal(calculator.querySelectorAll('button').length, 4, `${lang} calculator missing divisor or copy buttons`)
+    for (const control of calculator.querySelectorAll('input, button')) {
+      assert.ok(control.hasAttribute('disabled') || control.closest('fieldset[disabled]'),
+        `${lang} calculator ${control.getAttribute('aria-label') || control.textContent} enabled before hydration`)
+    }
+    assert.ok(calculator.querySelector(lang === 'zh' ? 'a[href^="mailto:"]' : 'a[href$="#quote"]'),
+      `${lang} calculator missing contact link`)
+  }
   assert.ok(englishHtml.includes('<html lang="en"'))
   assert.ok(englishHtml.includes(`rel="canonical" href="${englishToolUrl}"`))
   assert.ok(englishHtml.includes(`hrefLang="en" href="${englishToolUrl}"`))
